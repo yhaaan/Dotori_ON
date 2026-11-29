@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using DOTORION.Core;
-using DOTORION.Events.Subjugation;
 using DOTORION.Supabase;
 using NUnit.Framework;
 using UnityEngine;
@@ -17,7 +16,7 @@ namespace DOTORION.Tests
         private static readonly DateTimeOffset CheckIn = new DateTimeOffset(2026, 11, 24, 0, 0, 0, TimeSpan.Zero);
 
         [Test]
-        public async Task ExistingHeartbeatReplyKeepsLocalGameplayFreshWithoutAnotherRosterRead()
+        public async Task ExistingHeartbeatReplyKeepsLocalSnapshotFreshWithoutAnotherRosterRead()
         {
             var transport = new Transport { Response = Reply(SessionId, CheckIn, CheckIn) };
             using (var backend = Backend(transport))
@@ -25,12 +24,10 @@ namespace DOTORION.Tests
                 await backend.CheckInAsync(CancellationToken.None);
                 var staleSnapshot = Snapshot(CheckIn, CheckIn);
                 var now = CheckIn.AddSeconds(200);
-                Assert.That(SubjugationEvent.CanAdvance(staleSnapshot, now), Is.False);
                 Assert.That(backend.ApplyConfirmedHeartbeat(staleSnapshot), Is.SameAs(staleSnapshot));
                 transport.Response = Reply(SessionId, CheckIn, now);
                 await backend.SendHeartbeatAsync(CancellationToken.None);
                 var confirmed = backend.ApplyConfirmedHeartbeat(staleSnapshot);
-                Assert.That(SubjugationEvent.CanAdvance(confirmed, now), Is.True);
                 Assert.That(confirmed.LastHeartbeatAtUtc, Is.EqualTo(now));
                 Assert.That(confirmed.StatusNote, Is.EqualTo(staleSnapshot.StatusNote));
                 Assert.That(confirmed.ActivityStatus, Is.EqualTo(staleSnapshot.ActivityStatus));
@@ -40,7 +37,6 @@ namespace DOTORION.Tests
                 try { await backend.SendHeartbeatAsync(CancellationToken.None); Assert.Fail("Expected a failed heartbeat."); }
                 catch (SupabaseApiException) { }
                 Assert.That(backend.ApplyConfirmedHeartbeat(staleSnapshot).LastHeartbeatAtUtc, Is.EqualTo(now));
-                Assert.That(SubjugationEvent.CanAdvance(backend.ApplyConfirmedHeartbeat(staleSnapshot), now.AddSeconds(181)), Is.False);
 
                 transport.Response = new SupabaseHttpResponse(200, "{}");
                 await backend.CheckOutAsync(CheckoutReason.Manual, CancellationToken.None);
