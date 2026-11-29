@@ -725,7 +725,7 @@ namespace DOTORION.UI
         {
             if (!MainBackground.IsUnlocked(id))
             {
-                ShowFeedback("치이카와 배경은 토벌 대작전 보상 탭에서 받을 수 있습니다.");
+                ShowFeedback("아직 받지 않은 배경입니다.");
                 return;
             }
 
