@@ -673,6 +673,7 @@ namespace DOTORION.UI
         }
 
         private RawImage _mainBackground;
+        private WinterSnowLayer _winterSnow;
         private const float CardAlphaOverPicture = .88f;
 
         /// <summary>
@@ -696,6 +697,8 @@ namespace DOTORION.UI
             rect.anchoredPosition = new Vector2(0f, -27f);
             _mainBackground = layer.AddComponent<RawImage>();
             _mainBackground.raycastTarget = false;
+            // Same rectangle, right above the picture: the winter background draws its snow there.
+            _winterSnow = WinterSnowLayer.Create(_windowBackground, layer.transform.GetSiblingIndex() + 1, rect.sizeDelta, rect.anchoredPosition);
         }
 
         private void ApplyMainBackground()
@@ -711,6 +714,11 @@ namespace DOTORION.UI
             {
                 _mainBackground.texture = texture;
                 _mainBackground.enabled = texture != null;
+            }
+
+            if (_winterSnow != null)
+            {
+                _winterSnow.gameObject.SetActive(MainBackground.Snows(id));
             }
 
             foreach (var card in _cards)
