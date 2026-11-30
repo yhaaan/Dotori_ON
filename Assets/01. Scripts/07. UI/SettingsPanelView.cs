@@ -95,6 +95,7 @@ namespace DOTORION.UI
         /// </summary>
         public void SetThemes(IReadOnlyList<DOTORIONTheme> themes, DOTORIONTheme active)
         {
+            EnsureThemeSwatches(themes != null ? themes.Count : 0);
             for (var index = 0; _themeSwatches != null && index < _themeSwatches.Length; index++)
             {
                 var swatch = _themeSwatches[index];
@@ -103,8 +104,9 @@ namespace DOTORION.UI
                     continue;
                 }
 
+                // A reward theme has no button until it is owned.
                 var theme = ThemeSelection.At(themes, index);
-                swatch.gameObject.SetActive(theme != null);
+                swatch.gameObject.SetActive(theme != null && ThemeRewards.IsUnlocked(theme));
                 if (theme == null)
                 {
                     continue;
@@ -120,6 +122,48 @@ namespace DOTORION.UI
 
             _activeTheme = active;
             PaintBackgrounds();
+        }
+
+        /// <summary>
+        /// The prefab carries one round button per theme it shipped with. A theme
+        /// added later (a reward) gets a copy of the last button, one step further
+        /// along the row, instead of a prefab edit.
+        /// </summary>
+        private void EnsureThemeSwatches(int count)
+        {
+            if (_themeSwatches == null || _themeSwatches.Length < 2 || count <= _themeSwatches.Length)
+            {
+                return;
+            }
+
+            var last = _themeSwatches[_themeSwatches.Length - 1];
+            var before = _themeSwatches[_themeSwatches.Length - 2];
+            if (last == null || before == null)
+            {
+                return;
+            }
+
+            var step = last.rectTransform.anchoredPosition - before.rectTransform.anchoredPosition;
+            var grown = new Image[count];
+            Array.Copy(_themeSwatches, grown, _themeSwatches.Length);
+            for (var index = _themeSwatches.Length; index < count; index++)
+            {
+                var copy = Instantiate(last.gameObject, last.transform.parent);
+                copy.name = "ThemeSwatch" + index;
+                var image = copy.GetComponent<Image>();
+                image.rectTransform.anchoredPosition = last.rectTransform.anchoredPosition + step * (index - _themeSwatches.Length + 1);
+                var button = copy.GetComponent<Button>();
+                if (button != null)
+                {
+                    button.onClick = new Button.ButtonClickedEvent();
+                    var slot = index;
+                    button.onClick.AddListener(() => ThemeSelectRequested?.Invoke(slot));
+                }
+
+                grown[index] = image;
+            }
+
+            _themeSwatches = grown;
         }
 
         public void SetAlwaysOnTop(bool enabled)

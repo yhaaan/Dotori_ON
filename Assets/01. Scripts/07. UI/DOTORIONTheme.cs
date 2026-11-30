@@ -116,6 +116,13 @@ namespace DOTORION.UI
         [Tooltip("설정 패널의 둥근 테마 버튼에 칠하는 색입니다. 투명으로 두면 강조색을 씁니다.")]
         [SerializeField] private Color _swatch = new Color(0f, 0f, 0f, 0f);
 
+        [Header("보상")]
+        [Tooltip("켜면 설정 패널에 버튼이 숨어 있다가 보상(ThemeRewards.Unlock)을 받은 뒤에만 나타납니다.")]
+        [SerializeField] private bool _rewardOnly;
+
+        /// <summary>A theme handed out as a reward: hidden and unselectable until <see cref="ThemeRewards"/> unlocks it.</summary>
+        public bool RewardOnly => _rewardOnly;
+
         public Color Window => ResolveRoleColor(ThemeColorRole.Window, _window);
         public Color TopBar => ResolveRoleColor(ThemeColorRole.TopBar, _topBar);
         public Color Card => ResolveRoleColor(ThemeColorRole.Card, _card);

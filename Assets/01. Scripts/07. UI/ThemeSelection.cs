@@ -22,7 +22,7 @@ namespace DOTORION.UI
             {
                 foreach (var theme in themes)
                 {
-                    if (theme != null && theme.name == savedName)
+                    if (theme != null && theme.name == savedName && ThemeRewards.IsUnlocked(theme))
                     {
                         return theme;
                     }

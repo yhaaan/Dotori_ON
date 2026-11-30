@@ -237,6 +237,7 @@ namespace DOTORION.UI
             _activeTheme = ThemeSelection.Resolve(
                 _themes, _theme, PlayerPrefs.GetString(ThemePreferenceKey, string.Empty));
             DOTORIONPalette.Use(_activeTheme);
+            ThemeRewards.Changed += HandleThemeRewardsChanged;
 
             _lifetime = new CancellationTokenSource();
             _identityStore = new LocalIdentityProfileStore();
@@ -1289,12 +1290,39 @@ namespace DOTORION.UI
                 return;
             }
 
+            if (!ThemeRewards.IsUnlocked(chosen))
+            {
+                _view.ShowFeedback("아직 받지 않은 테마입니다.");
+                return;
+            }
+
             _activeTheme = chosen;
             DOTORIONPalette.Use(chosen);
             PlayerPrefs.SetString(ThemePreferenceKey, chosen.name);
             PlayerPrefs.Save();
             _view.SetThemes(_themes, chosen);
             _view.ShowFeedback("테마를 " + ThemeSelection.LabelOf(chosen) + "(으)로 바꿨습니다.");
+        }
+
+        /// <summary>
+        /// A reward theme was unlocked (its button appears) or taken back by a
+        /// developer reset, in which case the saved choice no longer resolves and
+        /// the default theme returns.
+        /// </summary>
+        private void HandleThemeRewardsChanged()
+        {
+            if (!ThemeRewards.IsUnlocked(_activeTheme))
+            {
+                _activeTheme = ThemeSelection.Resolve(_themes, _theme, string.Empty);
+                DOTORIONPalette.Use(_activeTheme);
+                PlayerPrefs.DeleteKey(ThemePreferenceKey);
+                PlayerPrefs.Save();
+            }
+
+            if (_view != null)
+            {
+                _view.SetThemes(_themes, _activeTheme);
+            }
         }
 
         private static int NormalizeUiScalePercent(int percent)
@@ -2398,6 +2426,8 @@ namespace DOTORION.UI
             {
                 _instance = null;
             }
+
+            ThemeRewards.Changed -= HandleThemeRewardsChanged;
 
             if (_firstRunNameView != null)
             {
