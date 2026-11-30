@@ -16,8 +16,8 @@ namespace DOTORION.UI
     {
         public const string Default = "default";
         public const string Chiikawa = "chiikawa";
-        public const string Winter = "winter";
-        public static readonly string[] Ids = { Default, Chiikawa, Winter };
+        public const string Winter2026 = "winter-2026";
+        public static readonly string[] Ids = { Default, Chiikawa, Winter2026 };
 
         private const string SelectedKey = "DOTORION.Background";
         private const string UnlockPrefix = "DOTORION.Background.Unlocked.";
@@ -25,10 +25,10 @@ namespace DOTORION.UI
         /// <summary>Raised when the choice or an unlock changes, so the window and the settings row repaint.</summary>
         public static event Action Changed;
 
-        public static string Label(string id) => id == Chiikawa ? "치이카와" : id == Winter ? "겨울" : "기본";
+        public static string Label(string id) => id == Chiikawa ? "치이카와" : id == Winter2026 ? "2026년 겨울" : "기본";
 
         /// <summary>Whether snow falls over the window for this choice.</summary>
-        public static bool Snows(string id) => id == Winter;
+        public static bool Snows(string id) => id == Winter2026;
 
         public static bool IsUnlocked(string id) => id == Default || PlayerPrefs.GetInt(UnlockPrefix + id, 0) == 1;
 
@@ -77,7 +77,7 @@ namespace DOTORION.UI
         /// <summary>The small picture for the round settings button, or null for the default (drawn from theme colours).</summary>
         public static Texture2D Icon(string id) =>
             id == Chiikawa ? Resources.Load<Texture2D>("DOTORION/Backgrounds/ChiikawaIcon")
-            : id == Winter ? WinterIcon()
+            : id == Winter2026 ? WinterIcon()
             : null;
 
         private static Texture2D _winterIcon;

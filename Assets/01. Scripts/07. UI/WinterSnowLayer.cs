@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace DOTORION.UI
 {
     /// <summary>
-    /// The winter background (<see cref="MainBackground.Winter"/>): no picture of its own, just snow
+    /// The winter background (<see cref="MainBackground.Winter2026"/>): no picture of its own, just snow
     /// falling over the theme's window and a low drift along the bottom edge. It sits in the picture
     /// layer's place, under the cards, and only runs while it is the background in use.
     /// </summary>

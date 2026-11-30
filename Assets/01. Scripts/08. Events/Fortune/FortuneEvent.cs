@@ -781,7 +781,7 @@ namespace DOTORION.Events.Fortune
         /// is recorded either way, so the theme shows up for those members as soon as a build carries it.
         /// </summary>
         private static string RewardName(int day) =>
-            day == WinterBackgroundDay ? "겨울 배경" : day == ChristmasThemeDay ? "크리스마스 테마" : null;
+            day == WinterBackgroundDay ? "2026년 겨울 배경" : day == ChristmasThemeDay ? "크리스마스 테마" : null;
 
 
         /// <summary>
@@ -790,8 +790,8 @@ namespace DOTORION.Events.Fortune
         /// </summary>
         private void GrantRewards(bool announce)
         {
-            if (_save.Find(WinterBackgroundDay)?.rewardClaimed == true && MainBackground.Unlock(MainBackground.Winter) && announce)
-                _view.ShowFeedback("겨울 배경을 받았습니다. 설정의 배경에서 고를 수 있습니다.");
+            if (_save.Find(WinterBackgroundDay)?.rewardClaimed == true && MainBackground.Unlock(MainBackground.Winter2026) && announce)
+                _view.ShowFeedback("2026년 겨울 배경을 받았습니다. 설정의 배경에서 고를 수 있습니다.");
             if (_save.Find(ChristmasThemeDay)?.rewardClaimed == true && ThemeRewards.Unlock(ChristmasThemeName) && announce)
                 _view.ShowFeedback("크리스마스 테마를 받았습니다. 설정의 테마 버튼에서 고를 수 있습니다.");
         }
@@ -849,14 +849,14 @@ namespace DOTORION.Events.Fortune
                 return;
             }
             var winter = record.day == WinterBackgroundDay;
-            if (winter) MainBackground.Unlock(MainBackground.Winter);
+            if (winter) MainBackground.Unlock(MainBackground.Winter2026);
             else ThemeRewards.Unlock(ChristmasThemeName);
-            _bonusPrize.texture = winter ? MainBackground.Icon(MainBackground.Winter) : _treeSprite.texture;
+            _bonusPrize.texture = winter ? MainBackground.Icon(MainBackground.Winter2026) : _treeSprite.texture;
             _bonusPrize.rectTransform.sizeDelta = winter ? new Vector2(64, 64) : new Vector2(FortunePixels.TreeWidth * 5, FortunePixels.TreeHeight * 5);
             _bonusPrize.rectTransform.localScale = Vector3.zero;
             _bonusPrize.gameObject.SetActive(true);
             _bonusStatus.text = winter
-                ? "겨울 배경 획득!\n설정의 배경에서 고를 수 있어요"
+                ? "2026년 겨울 배경 획득!\n설정의 배경에서 고를 수 있어요"
                 : "크리스마스 테마 획득!\n설정의 테마 버튼에서 고를 수 있어요";
             _bonusConfirm.gameObject.SetActive(true);
             PaintBonusButton();
@@ -1012,7 +1012,7 @@ namespace DOTORION.Events.Fortune
                 return;
             }
             _save = new FortuneSave(); _storageBlocked = false;
-            MainBackground.Lock(MainBackground.Winter);
+            MainBackground.Lock(MainBackground.Winter2026);
             ThemeRewards.Lock(ChristmasThemeName);
             _gender = null; _birthInput.text = ""; PaintGender();
             ShowHome();
