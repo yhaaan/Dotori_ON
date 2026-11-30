@@ -60,3 +60,7 @@ Unity 메뉴 **DOTORI ON → 테마 편집기**를 열거나 테마 SO를 선택
 | `WindowsSkinTheme` | 윈도우 | `Windows_*` |
 
 그림은 모두 `Assets/05. Sprites/UI_sheet-skin_all.aseprite`(프레임 4개)에서 나옵니다. 스프라이트 이름, 자르는 방법, 스킨별 `PreserveTint`와 팔레트는 `Documentation/PREFAB_UI_EDITING.md`의 **스킨** 절에 있습니다.
+
+## 보상 테마
+
+테마 SO의 `보상`(`_rewardOnly`)을 켜면 설정 패널에 버튼이 숨어 있다가 `ThemeRewards.Unlock(에셋 이름)`을 받은 뒤에만 나타나고 고를 수 있습니다. 해금은 `PlayerPrefs`(`DOTORION.Theme.Unlocked.{에셋 이름}`)에 남아 이벤트가 끝난 뒤에도 유지됩니다. 12월 운세 달력의 25일 상자는 에셋 이름이 `ChristmasSkinTheme`인 테마를 해금합니다(`FortuneEvent.ChristmasThemeName`). 그 이름으로 보상 테마를 `Resources/DOTORION`에 만들어 `_themes`에 넣으면 됩니다. 달력은 에셋이 없어도 25일 보상을 안내하고 해금을 기록해 두므로, 나중에 테마를 넣으면 25일 상자를 연 팀원에게 바로 나타납니다. 프리팹에 버튼이 테마 수보다 적으면 `SettingsPanelView`가 마지막 버튼을 복제해 한 칸 옆에 둡니다.
