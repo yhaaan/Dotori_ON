@@ -30,7 +30,7 @@ namespace DOTORION.Events.Fortune
         private static readonly Color Ink = new Color(.18f, .2f, .2f);
         private static readonly Color Muted = new Color(.42f, .47f, .44f);
         private static readonly Color Accent = new Color(.76f, .16f, .17f);
-        private static readonly Color PanelColor = new Color(.09f, .196f, .353f);
+        private static readonly Color PanelColor = new Color(.082f, .176f, .376f);
         private static readonly Color PaperColor = new Color(1f, .97f, .9f);
         private static readonly Color Gold = new Color(1f, .83f, .36f);
         private static readonly Color Snow = new Color(.9f, .933f, .984f);
@@ -195,6 +195,8 @@ namespace DOTORION.Events.Fortune
             _panel = panel.gameObject;
             BuildSnow(panel.transform);
             BuildScene(panel.transform);
+            // Hung from the lights beside the heading, on strings that start between two bulbs.
+            Picture("WinterOrnaments", panel.transform, 250, 0);
             BuildGarland(panel.transform);
             var tree = UiFactory.CreateImage("Tree", panel.transform, Color.white);
             tree.sprite = _treeSprite; tree.raycastTarget = false;
@@ -254,17 +256,17 @@ namespace DOTORION.Events.Fortune
             }
         }
 
-        /// <summary>
-        /// The snowfield with the two characters, the decorated tree and the presents. It is in front of the snow
-        /// and behind every page, and simply absent if the picture is missing.
-        /// </summary>
-        private static void BuildScene(Transform panel)
+        /// <summary>The snowfield with all the characters: in front of the snow, behind every page.</summary>
+        private static void BuildScene(Transform panel) => Picture("WinterScene", panel, 0, PanelHeight - SceneHeight);
+
+        /// <summary>One of the event's pictures at one UI pixel per dot; simply absent if the file is missing.</summary>
+        private static void Picture(string name, Transform parent, float x, float y)
         {
-            var texture = Resources.Load<Texture2D>("DOTORION/Events/Fortune/WinterScene");
+            var texture = Resources.Load<Texture2D>("DOTORION/Events/Fortune/" + name);
             if (texture == null) return;
-            var scene = UiFactory.CreateRect("WinterScene", panel).AddComponent<RawImage>();
-            scene.texture = texture; scene.raycastTarget = false;
-            UiFactory.AnchorTop(scene.rectTransform, 0, PanelHeight - SceneHeight, 480, SceneHeight);
+            var picture = UiFactory.CreateRect(name, parent).AddComponent<RawImage>();
+            picture.texture = texture; picture.raycastTarget = false;
+            UiFactory.AnchorTop(picture.rectTransform, x, y, texture.width, texture.height);
         }
 
         /// <summary>A sagging string of pixel bulbs along the top edge, twinkling in turn.</summary>
@@ -331,6 +333,9 @@ namespace DOTORION.Events.Fortune
             var page = (_calendarPage = Page("CalendarPage", parent, false)).transform;
             _calendarStatus = Label("Status", page, "", 12, 36, 456, 18, 12);
             _calendarStatus.alignment = TextAnchor.MiddleCenter; _calendarStatus.color = Snow;
+            // The sheep wreath and the sleeping panda take the empty days before the 1st and after the 31st.
+            Picture("WinterWreath", page, GridLeft, GridTop - 4);
+            Picture("WinterPanda", page, GridLeft + 5 * (CellWidth + CellGap) + 13, GridTop + 4 * (CellHeight + CellGap) + 4);
             const string weekdays = "일월화수목금토";
             for (var column = 0; column < 7; column++)
             {
