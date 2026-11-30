@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using DOTORION.Audio;
 using DOTORION.Backend.Mock;
 using DOTORION.Core;
+using DOTORION.Events.Fortune;
 using DOTORION.Identity;
 using DOTORION.Platform.Windows;
 using DOTORION.Supabase;
@@ -124,6 +125,13 @@ namespace DOTORION.UI
         [Header("Development")]
         [Tooltip("Runs the overlay against the in-memory roster instead of Supabase. Identity still uses the real project.")]
         [SerializeField] private bool _useMockBackend;
+
+        [Header("Seasonal events")]
+        [SerializeField] private bool _enableFortuneEvent = true;
+        [Tooltip("에디터 전용: 1~31이면 오늘을 2026년 12월 그 날짜로 보고 운세 이벤트를 띄웁니다. 0이면 실제 날짜. 빌드에는 영향이 없습니다.")]
+        [SerializeField, Range(0, 31)] private int _fortunePreviewDay;
+        private FortuneEvent _fortuneEvent;
+        private float _nextFortuneCheck;
 
         private static DOTORIONApp _instance;
 
@@ -352,6 +360,13 @@ namespace DOTORION.UI
             if (_backend == null || _view == null)
             {
                 return;
+            }
+
+            // A build shipped before the event opens mounts it the moment the event starts.
+            if (_fortuneEvent == null && Time.unscaledTime >= _nextFortuneCheck)
+            {
+                _nextFortuneCheck = Time.unscaledTime + 1f;
+                MountFortuneEvent();
             }
 
             while (_pendingEvents.TryDequeue(out var teamEvent))
@@ -753,6 +768,7 @@ namespace DOTORION.UI
             _view = Instantiate(_mainViewPrefab, transform);
             _view.name = _mainViewPrefab.name;
             _view.Initialize(_window.BeginWindowDrag);
+            MountFortuneEvent();
             _view.CheckInRequested += HandleCheckInRequested;
             _view.CheckOutRequested += HandleCheckOutRequested;
             _view.ActivityChangeRequested += HandleActivityChangeRequested;
@@ -891,8 +907,38 @@ namespace DOTORION.UI
             }
         }
 
+        /// <summary>Mounts the December fortune event while it runs. It removes itself after.</summary>
+        private void MountFortuneEvent()
+        {
+            if (!_enableFortuneEvent || _fortuneEvent != null || _view == null || _backend == null) return;
+            Func<DateTimeOffset> clock = null;
+#if UNITY_EDITOR
+            if (_fortunePreviewDay > 0)
+            {
+                // Today's time of day, moved onto the chosen December date (Seoul).
+                var previewDay = _fortunePreviewDay;
+                clock = () =>
+                {
+                    var seoul = DateTimeOffset.UtcNow.ToOffset(FortuneCalendar.Seoul);
+                    return FortuneCalendar.StartsAt.AddDays(previewDay - 1) + seoul.TimeOfDay;
+                };
+            }
+#endif
+            if (!FortuneEvent.IsRunning(clock != null ? clock() : DateTimeOffset.UtcNow)) return;
+            _fortuneEvent = _view.gameObject.AddComponent<FortuneEvent>();
+            _fortuneEvent.Initialize(_view, _window, _backend.LocalMemberId,
+                () => { CloseStatisticsPanel(); CloseSettingsPanel(); CloseAvatarPicker(); CloseDashboard(); },
+                clock, isOnline: () => LocalMember()?.IsClockedIn == true);
+        }
+
         private void DetachView()
         {
+            if (_fortuneEvent != null)
+            {
+                _fortuneEvent.enabled = false;
+                Destroy(_fortuneEvent);
+                _fortuneEvent = null;
+            }
             _view.CheckInRequested -= HandleCheckInRequested;
             _view.CheckOutRequested -= HandleCheckOutRequested;
             _view.ActivityChangeRequested -= HandleActivityChangeRequested;
