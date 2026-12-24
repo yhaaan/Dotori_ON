@@ -266,6 +266,8 @@ namespace DOTORION.UI
             }
 
             BuildMainBackground();
+            _feedbackPlate = TextPlate.Create(_feedbackText);
+            _versionPlate = TextPlate.Create(_versionLabel);
             MainBackground.Changed += ApplyMainBackground;
             ApplyMainBackground();
 
@@ -701,6 +703,8 @@ namespace DOTORION.UI
             _winterSnow = WinterSnowLayer.Create(_windowBackground, layer.transform.GetSiblingIndex() + 1, rect.sizeDelta, rect.anchoredPosition);
         }
 
+        private TextPlate _feedbackPlate, _versionPlate;
+
         private void ApplyMainBackground()
         {
             if (this == null)
@@ -716,6 +720,8 @@ namespace DOTORION.UI
                 _mainBackground.enabled = texture != null;
             }
 
+            _feedbackPlate?.SetAllowed(texture == null);
+            _versionPlate?.SetAllowed(texture == null);
             if (_winterSnow != null)
             {
                 _winterSnow.gameObject.SetActive(MainBackground.Snows(id));
