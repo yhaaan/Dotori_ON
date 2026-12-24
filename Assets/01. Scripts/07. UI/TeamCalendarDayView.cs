@@ -17,6 +17,12 @@ namespace DOTORION.UI
         private const float MaximumFill = 0.85f;
 
         /// <summary>
+        /// The same, while the breakdown is up: its numbers carry the state colours,
+        /// and those need the square to stay near its own colour to be told apart.
+        /// </summary>
+        private const float BreakdownFill = 0.4f;
+
+        /// <summary>
         /// Past this much fill the square is bright enough that the light text
         /// stops reading and the dark one starts.
         /// </summary>
@@ -51,7 +57,7 @@ namespace DOTORION.UI
         {
             gameObject.SetActive(true);
             var attendance = stat?.AttendanceSeconds ?? 0;
-            var fill = maximumSeconds <= 0 ? 0f : MaximumFill * attendance / maximumSeconds;
+            var fill = maximumSeconds <= 0 ? 0f : (showBreakdown ? BreakdownFill : MaximumFill) * attendance / maximumSeconds;
             var onBrightFill = fill > DarkTextAbove;
 
             ApplyDailyGift(dailyGiftSprite);
@@ -155,11 +161,12 @@ namespace DOTORION.UI
             // ranking metrics use, and the legend under the grid names them.
             _durationLabel.fontSize = TotalFontSize;
             _durationLabel.color = DOTORIONPalette.TextPrimary;
+            var face = _background != null ? ReadableColor.FaceOf(_background) : DOTORIONPalette.Card;
             _durationLabel.text = string.Join(
                 "\n",
-                Tinted(stat.WorkSeconds, DOTORIONPalette.Working),
-                Tinted(stat.BreakSeconds, DOTORIONPalette.Break),
-                Tinted(stat.MealSeconds, DOTORIONPalette.Meal));
+                Tinted(stat.WorkSeconds, ReadableColor.On(DOTORIONPalette.Working, face)),
+                Tinted(stat.BreakSeconds, ReadableColor.On(DOTORIONPalette.Break, face)),
+                Tinted(stat.MealSeconds, ReadableColor.On(DOTORIONPalette.Meal, face)));
         }
 
         private const int TotalFontSize = 11;
